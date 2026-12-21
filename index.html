@@ -1,11 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Mi primera página en EC2</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alma, ropa de mujer</title>
+<meta name="claude:search" content="Tienda en línea de ejemplo de ropa de mujer llamada Alma. Se puede filtrar el catálogo, añadir prendas a una bolsa y enviar el pedido por WhatsApp. Diseño en tonos ciruela y pistacho.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfafc;--tx:#3b1438;--card:#efeaf0;--ac:#d5e59a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f0d1e;--tx:#f5ecf4;--card:#351c33;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1f0d1e;--tx:#f5ecf4;--card:#351c33;color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main,header{max-width:960px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center}
+header b{font-size:1.6rem}
+a{color:inherit}
+.hero{background:var(--ac);color:#3b1438;border-radius:200px 200px 16px 16px;text-align:center;padding:72px 20px 40px}
+h1{font-size:clamp(2.4rem,9vw,4.5rem);line-height:1;margin-bottom:12px}
+h2{margin:32px 0 12px}
+button,.btn{font:inherit;cursor:pointer;border:1.5px solid var(--tx);background:none;color:var(--tx);border-radius:99px;padding:8px 16px;text-decoration:none;display:inline-block}
+.on,.btn{background:var(--tx);color:var(--bg)}
+.hero .btn{background:#3b1438;color:#fff;margin-top:20px}
+#filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.foto{aspect-ratio:3/4;background:var(--card);border-radius:99px 99px 12px 12px;display:grid;place-items:center}
+.foto i{width:62%;height:66%}
+.Vestidos i{clip-path:polygon(30% 0,42% 0,50% 10%,58% 0,70% 0,66% 36%,95% 100%,5% 100%,34% 36%)}
+.Blusas i{height:45%;clip-path:polygon(30% 0,50% 12%,70% 0,100% 24%,87% 45%,76% 36%,78% 100%,22% 100%,24% 36%,13% 45%,0 24%)}
+.Pantalones i{width:44%;clip-path:polygon(12% 0,88% 0,100% 100%,62% 100%,50% 30%,38% 100%,0 100%)}
+#lista p{margin:8px 0}
+#bolsa{border-top:2px solid var(--tx);margin-top:40px;padding-bottom:32px}
+#items li{display:flex;justify-content:space-between;align-items:center;margin:8px 0;gap:8px}
+#items{list-style:none;padding:0;margin-bottom:12px}
+</style>
 </head>
 <body>
-  <h1>AWS EC2</h1>
-  <p>Echo con Apache y se desplegó desde GitHub.</p>
+<header><b>Alma</b><a class="btn" href="#bolsa">Bolsa (<span id="n">0</span>)</a></header>
+<main>
+<section class="hero">
+<h1>Ropa que se siente tuya</h1>
+<p>Prendas cómodas y con color para todos los días.</p>
+<a class="btn" href="#tienda">Ver colección</a>
+</section>
+<h2 id="tienda">Colección</h2>
+<div id="filtros"></div>
+<div id="lista"></div>
+<section id="bolsa">
+<h2>Tu bolsa</h2>
+<ul id="items"></ul>
+<a class="btn" id="wa" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+</section>
+</main>
+<script>
+const TELEFONO=''; // Pon tu número con código de país, sin signos
+const P=[['Vestido Jacaranda','Vestidos',45,'#7d5ba6'],['Vestido Coral','Vestidos',39,'#e4676b'],['Blusa Brisa','Blusas',24,'#4f9da6'],['Blusa Limón','Blusas',22,'#d9b62e'],['Pantalón Oliva','Pantalones',34,'#7c8a4a'],['Pantalón Índigo','Pantalones',36,'#3f5289']];
+let bolsa=[],f='Todo';
+const $=id=>document.getElementById(id);
+function pintar(){
+$('filtros').innerHTML=['Todo','Vestidos','Blusas','Pantalones'].map(c=>`<button class="${c==f?'on':''}" aria-pressed="${c==f}" data-f="${c}">${c}</button>`).join('');
+$('lista').innerHTML=P.map((p,i)=>f=='Todo'||f==p[1]?`<article><div class="foto ${p[1]}"><i style="background:${p[3]}"></i></div><p><strong>${p[0]}</strong><br>$${p[2]}</p><button data-a="${i}">Añadir a la bolsa</button></article>`:'').join('');
+$('n').textContent=bolsa.length;
+const total=bolsa.reduce((s,i)=>s+P[i][2],0);
+$('items').innerHTML=bolsa.length?bolsa.map((i,k)=>`<li>${P[i][0]}, $${P[i][2]}<button data-q="${k}">Quitar</button></li>`).join('')+`<li><strong>Total: $${total}</strong></li>`:'<li>Tu bolsa está vacía. Añade una prenda de la colección.</li>';
+$('wa').hidden=!bolsa.length;
+$('wa').href=`https://wa.me/${TELEFONO}?text=`+encodeURIComponent('Hola, quiero pedir: '+bolsa.map(i=>P[i][0]).join(', ')+'. Total: $'+total);
+}
+document.addEventListener('click',e=>{const d=e.target.dataset;
+if(d.f)f=d.f;else if(d.a)bolsa.push(+d.a);else if(d.q)bolsa.splice(+d.q,1);else return;
+pintar()});
+pintar();
+</script>
 </body>
 </html>
